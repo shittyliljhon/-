@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>四则运算生成器</title>
+  <style>
+    body {
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: #f4f6fb;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    .wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 20px 60px;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 10px 0 30px;
+      font-weight: 600;
+      color: #2a4d7a;
+      letter-spacing: 2px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .control-group {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 600;
+      color: #1d2d44;
+    }
+
+    input[type="number"] {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #c3cfe2;
+      font-size: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    #generate {
+      background: #2b6cb0;
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(43, 108, 176, 0.3);
+    }
+
+    #generate:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(43, 108, 176, 0.3);
+    }
+
+    #check {
+      background: #38a169;
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(56, 161, 105, 0.3);
+      margin-top: 20px;
+    }
+
+    #check:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(56, 161, 105, 0.3);
+    }
+
+    .questions {
+      margin-top: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .question {
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      display: grid;
+      grid-template-columns: 1fr 120px 180px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .question span.expression {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a202c;
+    }
+
+    .question input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #c3cfe2;
+    }
+
+    .question .feedback {
+      font-size: 15px;
+    }
+
+    .feedback.correct {
+      color: #2f855a;
+    }
+
+    .feedback.incorrect {
+      color: #c53030;
+    }
+
+    .message {
+      margin-top: 10px;
+      color: #c53030;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .question {
+        grid-template-columns: 1fr;
+      }
+
+      .question input,
+      .question .feedback {
+        justify-self: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div style="height: 10px;"></div>
+    <h1>四则运算生成器</h1>
+    <div class="controls">
+      <div class="control-group">
+        <label for="count">题目数量</label>
+        <input type="number" id="count" min="1" max="50" value="5" />
+      </div>
+      <div class="control-group">
+        <label for="min-answer">答案最小值</label>
+        <input type="number" id="min-answer" min="0" max="100" value="0" />
+      </div>
+      <div class="control-group">
+        <label for="max-answer">答案最大值 (≤100)</label>
+        <input type="number" id="max-answer" min="0" max="100" value="100" />
+      </div>
+    </div>
+    <button id="generate">生成题目</button>
+    <div class="message" id="message"></div>
+    <div class="questions" id="questions"></div>
+    <button id="check" style="display: none;">检验答案</button>
+  </div>
+
+  <script>
+    const generateBtn = document.getElementById('generate');
+    const checkBtn = document.getElementById('check');
+    const questionsContainer = document.getElementById('questions');
+    const messageBox = document.getElementById('message');
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function evaluate(a, operator, b) {
+      switch (operator) {
+        case '+':
+          return a + b;
+        case '-':
+          return a - b;
+        case '*':
+          return a * b;
+        case '/':
+          return a / b;
+        default:
+          return a;
+      }
+    }
+
+    function getCandidates(current) {
+      const candidates = [];
+
+      const minOperandAdd = Math.max(0, current - 100);
+      const maxOperandAdd = Math.min(100, current);
+      for (let operand = minOperandAdd; operand <= maxOperandAdd; operand++) {
+        const prev = current - operand;
+        if (prev >= 0 && prev <= 100) {
+          candidates.push({ operator: '+', operand, prev });
+        }
+      }
+
+      const maxOperandSub = Math.min(100, 100 - current);
+      for (let operand = 0; operand <= maxOperandSub; operand++) {
+        const prev = current + operand;
+        if (prev >= 0 && prev <= 100) {
+          candidates.push({ operator: '-', operand, prev });
+        }
+      }
+
+      if (current === 0) {
+        for (let operand = 1; operand <= 10; operand++) {
+          candidates.push({ operator: '*', operand, prev: 0 });
+        }
+      } else {
+        for (let operand = 1; operand <= 100; operand++) {
+          if (current % operand === 0) {
+            const prev = current / operand;
+            if (prev >= 0 && prev <= 100) {
+              candidates.push({ operator: '*', operand, prev });
+            }
+          }
+        }
+      }
+
+      if (current === 0) {
+        for (let operand = 1; operand <= 10; operand++) {
+          candidates.push({ operator: '/', operand, prev: 0 });
+        }
+      } else {
+        const maxOperandDiv = Math.min(10, Math.floor(100 / current));
+        for (let operand = 1; operand <= maxOperandDiv; operand++) {
+          const prev = current * operand;
+          if (prev >= 0 && prev <= 100) {
+            candidates.push({ operator: '/', operand, prev });
+          }
+        }
+      }
+
+      return candidates;
+    }
+
+    function buildExpression(minAnswer, maxAnswer) {
+      const maxAttempts = 300;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const target = randInt(minAnswer, maxAnswer);
+        const operatorCount = Math.random() < 0.5 ? 2 : 3;
+        let current = target;
+        const sequence = [];
+        let valid = true;
+
+        for (let i = 0; i < operatorCount; i++) {
+          const candidates = getCandidates(current);
+          if (!candidates.length) {
+            valid = false;
+            break;
+          }
+          const choice = candidates[randInt(0, candidates.length - 1)];
+          sequence.push(choice);
+          current = choice.prev;
+        }
+
+        if (!valid || current < 0 || current > 100) {
+          continue;
+        }
+
+        const operands = [current];
+        const operators = [];
+        let value = current;
+        for (let i = sequence.length - 1; i >= 0; i--) {
+          const { operator, operand } = sequence[i];
+          operators.push(operator);
+          operands.push(operand);
+          value = evaluate(value, operator, operand);
+        }
+
+        if (value !== target) {
+          continue;
+        }
+
+        return {
+          expression: operands.reduce((acc, number, idx) => {
+            if (idx === 0) {
+              return String(number);
+            }
+            return acc + ' ' + operators[idx - 1] + ' ' + number;
+          }, ''),
+          answer: target
+        };
+      }
+      return null;
+    }
+
+    function generateQuestions() {
+      const count = parseInt(document.getElementById('count').value, 10);
+      const minAnswer = parseInt(document.getElementById('min-answer').value, 10);
+      const maxAnswer = parseInt(document.getElementById('max-answer').value, 10);
+
+      messageBox.textContent = '';
+      questionsContainer.innerHTML = '';
+
+      if (Number.isNaN(count) || count <= 0) {
+        messageBox.textContent = '请输入正确的题目数量。';
+        checkBtn.style.display = 'none';
+        return;
+      }
+
+      if ([minAnswer, maxAnswer].some(Number.isNaN)) {
+        messageBox.textContent = '请输入合法的答案范围。';
+        checkBtn.style.display = 'none';
+        return;
+      }
+
+      if (minAnswer < 0 || maxAnswer > 100 || minAnswer > maxAnswer) {
+        messageBox.textContent = '答案最小值需≥0，最大值需≤100，且最小值不大于最大值。';
+        checkBtn.style.display = 'none';
+        return;
+      }
+
+      const questions = [];
+      const maxGenerateAttempts = count * 20;
+      let attempts = 0;
+
+      while (questions.length < count && attempts < maxGenerateAttempts) {
+        const question = buildExpression(minAnswer, maxAnswer);
+        attempts++;
+        if (question) {
+          questions.push(question);
+        }
+      }
+
+      if (questions.length < count) {
+        messageBox.textContent = '未能生成满足要求的题目，请调整答案范围或数量。';
+        checkBtn.style.display = 'none';
+        return;
+      }
+
+      questions.forEach(({ expression, answer }, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'question';
+        wrapper.dataset.answer = answer;
+
+        const label = document.createElement('span');
+        label.className = 'expression';
+        label.textContent = `${index + 1}. ${expression} =`;
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.className = 'user-answer';
+        input.setAttribute('aria-label', `第 ${index + 1} 题答案`);
+
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback';
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(input);
+        wrapper.appendChild(feedback);
+        questionsContainer.appendChild(wrapper);
+      });
+
+      checkBtn.style.display = 'inline-block';
+      messageBox.textContent = '';
+    }
+
+    function checkAnswers() {
+      const questionNodes = questionsContainer.querySelectorAll('.question');
+      if (!questionNodes.length) {
+        messageBox.textContent = '请先生成题目。';
+        return;
+      }
+
+      let correctCount = 0;
+      questionNodes.forEach((node) => {
+        const answer = Number(node.dataset.answer);
+        const input = node.querySelector('input');
+        const userValue = Number(input.value);
+        const feedback = node.querySelector('.feedback');
+
+        if (!input.value) {
+          feedback.textContent = '未作答';
+          feedback.className = 'feedback incorrect';
+          return;
+        }
+
+        if (userValue === answer) {
+          feedback.textContent = '正确！';
+          feedback.className = 'feedback correct';
+          correctCount += 1;
+        } else {
+          feedback.textContent = `错误，正确答案：${answer}`;
+          feedback.className = 'feedback incorrect';
+        }
+      });
+
+      const total = questionNodes.length;
+      messageBox.textContent = `共 ${total} 题，答对 ${correctCount} 题。`;
+    }
+
+    generateBtn.addEventListener('click', generateQuestions);
+    checkBtn.addEventListener('click', checkAnswers);
+  </script>
+</body>
+</html>
