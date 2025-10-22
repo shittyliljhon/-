@@ -1,0 +1,15 @@
+user_agent: "imgspider/0.1 (+https://example.com/legal)"
+max_concurrency: 5
+rate_limit: 1.5
+connect_timeout: 10
+read_timeout: 30
+total_timeout: 60
+retries: 3
+backoff_base: 1.8
+allowed_domains: []
+ignored_extensions:
+  - svg
+srcset_strategy: max
+prefer_largest_srcset: true
+robots_cache_ttl: 3600
+qps_log_interval: 30
