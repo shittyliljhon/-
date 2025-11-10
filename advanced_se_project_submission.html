@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高级软件工程项目作业提交平台</title>
+  <style>
+    :root {
+      --primary: #4c6ef5;
+      --primary-dark: #364fc7;
+      --accent: #9775fa;
+      --bg: #f4f6fb;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text: #1a1b2f;
+      --muted: #5c6071;
+      --success: #2f9e44;
+      --warning: #f08c00;
+      --danger: #e03131;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, rgba(76, 110, 245, 0.18), transparent 55%),
+                  radial-gradient(circle at 90% 0%, rgba(151, 117, 250, 0.25), transparent 50%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0 0 4rem;
+    }
+
+    header {
+      padding: 3rem 10vw 4rem;
+      display: grid;
+      gap: 2rem;
+      align-items: center;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-top: 1rem;
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      margin-top: 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 18px 32px rgba(76, 110, 245, 0.18);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid rgba(76, 110, 245, 0.2);
+      box-shadow: 0 18px 32px rgba(76, 110, 245, 0.08);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .dashboard {
+      margin: -2.5rem auto 0;
+      width: min(1100px, 90vw);
+      backdrop-filter: blur(16px);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(240, 243, 255, 0.95));
+      border-radius: 32px;
+      box-shadow: 0 30px 60px rgba(76, 110, 245, 0.18);
+      padding: 2.5rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title h2 {
+      font-size: 1.5rem;
+      letter-spacing: 0.02em;
+    }
+
+    .section-title span {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 1.6rem;
+      box-shadow: inset 0 0 0 1px rgba(76, 110, 245, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: -40% 50% auto auto;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(76, 110, 245, 0.14), transparent 70%);
+      z-index: 0;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    form {
+      display: grid;
+      gap: 1.3rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 16px;
+      border: 1px solid rgba(76, 110, 245, 0.2);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(76, 110, 245, 0.12);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1.2rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .chip {
+      padding: 0.45rem 1rem;
+      background: rgba(76, 110, 245, 0.12);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .progress-wrapper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .progress-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: inset 0 0 0 1px rgba(76, 110, 245, 0.08);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: rgba(76, 110, 245, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      padding: 0.9rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(76, 110, 245, 0.12);
+    }
+
+    th {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .status {
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .status span {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+    }
+
+    .status-success {
+      background: rgba(47, 158, 68, 0.15);
+      color: var(--success);
+    }
+
+    .status-success span { background: var(--success); }
+
+    .status-warning {
+      background: rgba(240, 140, 0, 0.15);
+      color: var(--warning);
+    }
+
+    .status-warning span { background: var(--warning); }
+
+    .status-danger {
+      background: rgba(224, 49, 49, 0.15);
+      color: var(--danger);
+    }
+
+    .status-danger span { background: var(--danger); }
+
+    .timeline {
+      display: grid;
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      left: 0.75rem;
+      width: 2px;
+      background: rgba(76, 110, 245, 0.2);
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 2rem 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .timeline-icon {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 0 0 6px rgba(76, 110, 245, 0.12);
+      margin-top: 0.2rem;
+    }
+
+    .timeline-content h4 {
+      font-size: 1.05rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline-content p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      background: rgba(76, 110, 245, 0.16);
+      color: var(--primary-dark);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .faq-item {
+      border-radius: 20px;
+      padding: 1.2rem 1.5rem;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 0 0 1px rgba(76, 110, 245, 0.08);
+    }
+
+    details summary {
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details[open] summary {
+      color: var(--primary);
+    }
+
+    footer {
+      margin: 4rem auto 0;
+      width: min(1000px, 90vw);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      header {
+        padding: 2.5rem 6vw 3rem;
+      }
+
+      .dashboard {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="badge">高级软件工程 · 作业平台</p>
+      <h1 class="hero-title">启航卓越软件工程项目</h1>
+      <p class="hero-subtitle">专为高级软件工程课程设计的项目作业提交流程平台，聚焦协同开发、持续集成和质量保障，为团队打造专业级交付体验。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#submission">立即提交作业</a>
+        <a class="btn btn-secondary" href="#guidelines">查看项目规范</a>
+      </div>
+    </div>
+    <div class="card" style="padding:2rem;">
+      <h3 style="font-size:1.1rem; margin-bottom:1rem;">本周概览</h3>
+      <div class="grid grid-2">
+        <div>
+          <p style="color:var(--muted); font-size:0.85rem;">本周提交</p>
+          <p style="font-size:2.5rem; font-weight:700;">12</p>
+          <p style="color:var(--muted); font-size:0.85rem;">2 个团队等待审核</p>
+        </div>
+        <div>
+          <p style="color:var(--muted); font-size:0.85rem;">评审覆盖率</p>
+          <p style="font-size:2.5rem; font-weight:700;">87%</p>
+          <p style="color:var(--muted); font-size:0.85rem;">CI 通过率 92%</p>
+        </div>
+      </div>
+      <div class="progress-bar" style="margin-top:1.5rem;">
+        <span style="width:87%;"></span>
+      </div>
+      <p style="color:var(--muted); font-size:0.85rem; margin-top:0.6rem;">评审进度</p>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section id="submission">
+      <div class="section-title">
+        <h2>作业提交流程</h2>
+        <span>请完整填写项目信息，确保附件命名规范</span>
+      </div>
+      <form>
+        <div class="form-grid">
+          <div>
+            <label for="team-name">团队名称</label>
+            <input id="team-name" name="team-name" placeholder="如：Alpha Sprint Squad" required>
+          </div>
+          <div>
+            <label for="leader">负责人姓名</label>
+            <input id="leader" name="leader" placeholder="填写负责人姓名" required>
+          </div>
+          <div>
+            <label for="student-id">负责人学号</label>
+            <input id="student-id" name="student-id" placeholder="2023xxxxxx" required>
+          </div>
+          <div>
+            <label for="course">选课班级</label>
+            <select id="course" name="course" required>
+              <option value="">请选择</option>
+              <option>高级软件工程 · 周一班</option>
+              <option>高级软件工程 · 周三班</option>
+              <option>高级软件工程 · 夜间班</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="project-title">项目名称</label>
+            <input id="project-title" name="project-title" placeholder="如：智慧校园 DevOps 平台" required>
+          </div>
+          <div>
+            <label for="iteration">当前迭代</label>
+            <select id="iteration" name="iteration">
+              <option>迭代 0 · 需求分析</option>
+              <option selected>迭代 1 · 架构设计</option>
+              <option>迭代 2 · 核心实现</option>
+              <option>迭代 3 · 质量验证</option>
+              <option>最终迭代 · 上线交付</option>
+            </select>
+          </div>
+          <div>
+            <label for="repo">代码仓库链接</label>
+            <input id="repo" name="repo" type="url" placeholder="https://github.com/your-team/project" required>
+          </div>
+          <div>
+            <label for="ci-status">CI 状态</label>
+            <select id="ci-status" name="ci-status">
+              <option>通过</option>
+              <option>有警告</option>
+              <option>失败</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="summary">迭代总结</label>
+          <textarea id="summary" name="summary" rows="4" placeholder="概述本次迭代目标、达成情况、主要挑战与解决方案"></textarea>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="deliverable">主要交付物链接</label>
+            <input id="deliverable" name="deliverable" type="url" placeholder="如：原型、部署地址、技术方案等">
+          </div>
+          <div>
+            <label for="doc">提交附件</label>
+            <input id="doc" name="doc" type="file" accept=".pdf,.zip,.pptx">
+          </div>
+        </div>
+        <div>
+          <label>团队成员</label>
+          <div class="chips">
+            <span class="chip">添加成员 +</span>
+            <span class="chip">最多 6 人</span>
+            <span class="chip">学号全量填写</span>
+          </div>
+        </div>
+        <div>
+          <label for="review-request">评审特别说明</label>
+          <textarea id="review-request" name="review-request" rows="3" placeholder="如需重点关注的模块或特定测试账号"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:1rem;">
+          <button type="reset" class="btn btn-secondary" style="border:none;">重置</button>
+          <button type="submit" class="btn btn-primary" style="border:none;">提交作业</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>团队进度追踪</h2>
+        <span>基于里程碑的交付状态概览</span>
+      </div>
+      <div class="progress-wrapper">
+        <div class="progress-card">
+          <h3>需求洞察</h3>
+          <p style="color:var(--muted);">需求调研、用户画像、优先级评审</p>
+          <div class="progress-bar"><span style="width:92%;"></span></div>
+          <p style="font-weight:600;">完成度 92%</p>
+        </div>
+        <div class="progress-card">
+          <h3>架构设计</h3>
+          <p style="color:var(--muted);">领域建模、服务划分、技术栈评估</p>
+          <div class="progress-bar"><span style="width:74%;"></span></div>
+          <p style="font-weight:600;">完成度 74%</p>
+        </div>
+        <div class="progress-card">
+          <h3>质量保障</h3>
+          <p style="color:var(--muted);">自动化测试、代码审查、性能基准</p>
+          <div class="progress-bar"><span style="width:58%;"></span></div>
+          <p style="font-weight:600;">完成度 58%</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="guidelines">
+      <div class="section-title">
+        <h2>项目规范与提交要求</h2>
+        <span>确保项目成果满足课程质量标准</span>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>工程实践必做</h3>
+          <ul style="margin-top:1rem; color:var(--muted); line-height:1.8;">
+            <li>版本控制：主干分支保护、PR 评审</li>
+            <li>持续集成：流水线覆盖单元与集成测试</li>
+            <li>文档化：需求、架构、API 与运维说明</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>提交材料清单</h3>
+          <ul style="margin-top:1rem; color:var(--muted); line-height:1.8;">
+            <li>迭代总结报告（PDF）</li>
+            <li>最新部署访问链接与测试账号</li>
+            <li>测试覆盖率截图或报告</li>
+            <li>CI/CD 运行截图或链接</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>评估指标</h3>
+          <ul style="margin-top:1rem; color:var(--muted); line-height:1.8;">
+            <li>需求完成度与价值体现</li>
+            <li>架构合理性与可演进性</li>
+            <li>代码质量与技术深度</li>
+            <li>团队协作与过程跟踪</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>里程碑时间轴</h2>
+        <span>掌握关键节点节奏，提前安排交付</span>
+      </div>
+      <div class="card">
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-icon"></div>
+            <div class="timeline-content">
+              <h4>第 3 周 · 项目立项评审</h4>
+              <p>提交需求规格说明、产品原型及团队分工计划。</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-icon"></div>
+            <div class="timeline-content">
+              <h4>第 6 周 · 架构设计评估</h4>
+              <p>提交领域模型、服务架构、技术选型及风险评估。</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-icon"></div>
+            <div class="timeline-content">
+              <h4>第 9 周 · 中期检查</h4>
+              <p>展示关键功能 Demo，提交单元测试与覆盖率报告。</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-icon"></div>
+            <div class="timeline-content">
+              <h4>第 12 周 · 质量验收</h4>
+              <p>提供性能测试、CI/CD 运行记录及质量改进计划。</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-icon"></div>
+            <div class="timeline-content">
+              <h4>第 15 周 · 最终答辩</h4>
+              <p>提交最终报告、上线成果与持续运维方案。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>提交记录与反馈</h2>
+        <span>可视化历史提交，及时跟进导师建议</span>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>提交日期</th>
+              <th>迭代</th>
+              <th>CI 状态</th>
+              <th>评分</th>
+              <th>导师反馈</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2024-03-11</td>
+              <td>迭代 0 · 需求分析</td>
+              <td><span class="status status-success"><span></span>通过</span></td>
+              <td>88</td>
+              <td>需求场景完整，建议补充用户旅程图细节。</td>
+            </tr>
+            <tr>
+              <td>2024-03-25</td>
+              <td>迭代 1 · 架构设计</td>
+              <td><span class="status status-warning"><span></span>有警告</span></td>
+              <td>82</td>
+              <td>微服务拆分合理，需完善 API 网关容灾策略。</td>
+            </tr>
+            <tr>
+              <td>2024-04-15</td>
+              <td>迭代 2 · 核心实现</td>
+              <td><span class="status status-danger"><span></span>失败</span></td>
+              <td>待评审</td>
+              <td>单元测试未覆盖支付模块，请补齐并重新触发 CI。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>学习资源与工具</h2>
+        <span>面向工程实践的精选资源与服务</span>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>DevOps 工具集</h3>
+          <p style="color:var(--muted); margin-top:0.6rem;">GitLab CI 模板、Docker Compose 样例、Helm Chart 指南。</p>
+          <a class="btn btn-secondary" style="margin-top:1.2rem; display:inline-block;" href="#">下载工具包</a>
+        </div>
+        <div class="card">
+          <h3>质量保障手册</h3>
+          <p style="color:var(--muted); margin-top:0.6rem;">测试金字塔策略、静态分析集成、性能测试入门。</p>
+          <a class="btn btn-secondary" style="margin-top:1.2rem; display:inline-block;" href="#">查看手册</a>
+        </div>
+        <div class="card">
+          <h3>技术辅导预约</h3>
+          <p style="color:var(--muted); margin-top:0.6rem;">每周提供 6 个时段，支持架构评审、代码优化咨询。</p>
+          <a class="btn btn-secondary" style="margin-top:1.2rem; display:inline-block;" href="#">预约辅导</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>常见问题解答</h2>
+        <span>快速了解提交与评审相关流程</span>
+      </div>
+      <div class="grid">
+        <div class="faq-item">
+          <details>
+            <summary>CI 未通过是否可以提交？<span>+</span></summary>
+            <p style="margin-top:0.8rem; color:var(--muted);">可以提交，但系统会自动标记状态为“失败”，并提示导师重点复核失败原因。请在评审特别说明中描述解决计划。</p>
+          </details>
+        </div>
+        <div class="faq-item">
+          <details>
+            <summary>提交截止时间如何计算？<span>+</span></summary>
+            <p style="margin-top:0.8rem; color:var(--muted);">每个迭代的截止时间为周日晚 23:59，系统将自动记录提交时间戳，超时提交会被标记为“延迟”并纳入评分。</p>
+          </details>
+        </div>
+        <div class="faq-item">
+          <details>
+            <summary>是否需要提供部署账号？<span>+</span></summary>
+            <p style="margin-top:0.8rem; color:var(--muted);">需要，建议提供测试环境的访问入口、账号密码以及测试数据准备说明，便于导师快速复现。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>高级软件工程课程工作室 · 联系邮箱：ase-lab@university.edu</p>
+    <p>平台版本 1.0.0 · 支持 Chrome / Edge 最新版本访问体验</p>
+  </footer>
+</body>
+</html>
