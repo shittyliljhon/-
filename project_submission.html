@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级软件工程项目提交流程</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #06b6d4;
+            --accent: #f97316;
+            --bg: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.85);
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            font-size: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.6), transparent 40%),
+                        radial-gradient(circle at bottom right, rgba(6, 182, 212, 0.5), transparent 50%),
+                        var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 4rem 8vw 2rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            margin-bottom: 1rem;
+            letter-spacing: 0.08em;
+        }
+
+        header p {
+            max-width: 640px;
+            margin: 0 auto;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        main {
+            padding: 0 8vw 5rem;
+            display: grid;
+            gap: 2.5rem;
+        }
+
+        section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 30px 70px rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+        }
+
+        h2::before {
+            content: "";
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        form {
+            display: grid;
+            gap: 1.75rem;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.9rem 1.1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--text);
+            font-size: 1rem;
+            transition: border 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25);
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .submit-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0.95rem 2.4rem;
+            border-radius: 999px;
+            font-size: 1.05rem;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 35px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            padding: 0.85rem 1.8rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: border 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            color: white;
+            border-color: var(--secondary);
+            transform: translateY(-1px);
+        }
+
+        .timeline {
+            display: grid;
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+
+        .timeline-step {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1.25rem;
+            align-items: center;
+            padding: 1.25rem 1.5rem;
+            background: rgba(30, 41, 59, 0.55);
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .timeline-step strong {
+            font-size: 1.1rem;
+            color: var(--secondary);
+        }
+
+        .radar {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .radar canvas {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .table-like {
+            width: 100%;
+            border-spacing: 0;
+        }
+
+        .table-like thead {
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+        }
+
+        .table-like th, .table-like td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+        }
+
+        .table-like tbody tr {
+            background: rgba(30, 41, 59, 0.6);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .table-like tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .label-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(6, 182, 212, 0.12);
+            color: var(--secondary);
+            font-size: 0.85rem;
+        }
+
+        .team-members {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .team-member {
+            display: grid;
+            gap: 0.75rem;
+            padding: 1.2rem 1.4rem;
+            border-radius: 16px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            position: relative;
+        }
+
+        .remove-member {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            border: none;
+            background: rgba(249, 115, 22, 0.12);
+            color: var(--accent);
+            border-radius: 8px;
+            padding: 0.4rem 0.65rem;
+            cursor: pointer;
+        }
+
+        .insight-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .insight {
+            background: rgba(30, 41, 59, 0.55);
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        footer {
+            padding: 2rem 8vw 4rem;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(79, 70, 229, 0.15);
+            color: var(--primary);
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+        }
+
+        .status-pill::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--secondary);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.8);
+        }
+
+        @media (max-width: 720px) {
+            section {
+                padding: 2rem;
+            }
+
+            .timeline-step {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="status-pill">高级软件工程 · 创新提交流程</div>
+        <h1>提交您的下一代软件工程项目</h1>
+        <p>通过标准化、结构化的提交流程，保证项目在架构、质量、风险、合规和团队协作等方面均达到企业级标准。填写以下信息，构建出一个可评估、可迭代、可交付的专业级项目提案。</p>
+    </header>
+
+    <main>
+        <section aria-labelledby="core-form">
+            <h2 id="core-form">项目提交核心信息</h2>
+            <form id="project-form">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="projectName">项目名称</label>
+                        <input type="text" id="projectName" name="projectName" placeholder="例如：云原生智能测试平台" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="domain">业务领域</label>
+                        <select id="domain" name="domain" required>
+                            <option value="">请选择</option>
+                            <option>金融科技</option>
+                            <option>智慧城市</option>
+                            <option>工业互联网</option>
+                            <option>医疗健康</option>
+                            <option>教育科技</option>
+                            <option>企业数字化</option>
+                            <option>其他</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="timeline">计划交付周期</label>
+                        <input type="text" id="timeline" name="timeline" placeholder="如：2024 Q3 - 2025 Q1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="budget">预算范围（万元）</label>
+                        <input type="number" id="budget" name="budget" min="0" step="0.1" placeholder="例如：320" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="summary">项目概述</label>
+                    <textarea id="summary" name="summary" placeholder="阐述项目愿景、目标场景、关键价值与创新点" required></textarea>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="architecture">系统架构亮点</label>
+                        <textarea id="architecture" name="architecture" placeholder="描述整体架构、核心组件与技术栈，例如微服务、CQRS、事件驱动等" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="quality">质量保障策略</label>
+                        <textarea id="quality" name="quality" placeholder="说明测试金字塔、CI/CD、代码审查、可观测性等质量策略" required></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="compliance">合规与安全策略</label>
+                    <textarea id="compliance" name="compliance" placeholder="列出隐私保护、数据合规、安全加固、审计等措施"></textarea>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="repository">代码仓库/原型链接</label>
+                        <input type="url" id="repository" name="repository" placeholder="https://">
+                    </div>
+                    <div class="form-group">
+                        <label for="attachments">附件上传</label>
+                        <input type="file" id="attachments" name="attachments" multiple>
+                    </div>
+                </div>
+
+                <div class="submit-actions">
+                    <p class="label-badge">提交通道开启：<strong>每周五 10:00 - 18:00</strong></p>
+                    <div>
+                        <button type="button" class="btn-secondary" onclick="previewSubmission()">生成预览</button>
+                        <button type="submit" class="btn-primary">正式提交</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section aria-labelledby="team-section">
+            <h2 id="team-section">核心团队与协作机制</h2>
+            <div class="team-members" id="team-members">
+                <div class="team-member">
+                    <button type="button" class="remove-member" onclick="removeMember(this)">移除</button>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>成员姓名</label>
+                            <input type="text" placeholder="张三" value="张三">
+                        </div>
+                        <div class="form-group">
+                            <label>角色定位</label>
+                            <input type="text" placeholder="如：架构师/交付经理" value="首席架构师">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>关键技能</label>
+                            <input type="text" placeholder="如：DDD、Kubernetes、SRE" value="DDD、Kubernetes">
+                        </div>
+                        <div class="form-group">
+                            <label>投入比例</label>
+                            <input type="text" placeholder="例如：80%" value="80%">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>职责摘要</label>
+                        <textarea placeholder="描述该成员负责的模块、交付物、指标等">负责全局架构规划、跨团队技术评审与关键技术选型。</textarea>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-secondary" type="button" onclick="addTeamMember()">+ 添加团队成员</button>
+        </section>
+
+        <section aria-labelledby="timeline-section">
+            <h2 id="timeline-section">项目推进里程碑</h2>
+            <div class="timeline">
+                <div class="timeline-step">
+                    <strong>T0 - 立项设计</strong>
+                    <p>完成需求澄清、价值分析与架构蓝图，提交可行性评估与风险登记。</p>
+                </div>
+                <div class="timeline-step">
+                    <strong>T1 - 可交付原型</strong>
+                    <p>交付高保真原型、技术 Spike 报告以及自动化测试基线。</p>
+                </div>
+                <div class="timeline-step">
+                    <strong>T2 - Beta 发布</strong>
+                    <p>对接 CI/CD 管线，完成灰度发布，确保 SLA 指标达标。</p>
+                </div>
+                <div class="timeline-step">
+                    <strong>T3 - 正式上线</strong>
+                    <p>完成安全审计、性能压测与运维接管，实现监控、告警、日志闭环。</p>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="insights-section">
+            <h2 id="insights-section">项目评审指标与加分项</h2>
+            <div class="grid-2" style="align-items: start;">
+                <div class="insight-list">
+                    <div class="insight">
+                        <h3>工程治理评分矩阵</h3>
+                        <table class="table-like">
+                            <thead>
+                                <tr>
+                                    <th>维度</th>
+                                    <th>评估要点</th>
+                                    <th>预期得分</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>架构先进性</td>
+                                    <td>领域驱动设计、可观测性、可扩展性</td>
+                                    <td>25%</td>
+                                </tr>
+                                <tr>
+                                    <td>工程效率</td>
+                                    <td>自动化交付、DevOps 指标、度量体系</td>
+                                    <td>20%</td>
+                                </tr>
+                                <tr>
+                                    <td>质量可靠性</td>
+                                    <td>测试覆盖、故障预案、SLA 保障</td>
+                                    <td>20%</td>
+                                </tr>
+                                <tr>
+                                    <td>安全合规</td>
+                                    <td>数据治理、隐私保护、合规认证</td>
+                                    <td>15%</td>
+                                </tr>
+                                <tr>
+                                    <td>创新价值</td>
+                                    <td>业务创新、技术突破、落地潜力</td>
+                                    <td>20%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="insight">
+                        <h3>加分项提示</h3>
+                        <ul>
+                            <li>引入 AI 辅助工程、AIOps 或智能测试实践。</li>
+                            <li>提供用户旅程地图、价值量化指标、可持续运营方案。</li>
+                            <li>结合企业架构标准（TOGAF、COBIT）或行业监管要求。</li>
+                            <li>强调跨团队协同仪表盘、知识库沉淀与回溯机制。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="insight">
+                    <h3>成熟度自评雷达图</h3>
+                    <p>根据自评结果，评审委员会将针对薄弱环节给出专项辅导建议。</p>
+                    <div class="radar">
+                        <canvas id="maturityChart" width="420" height="420" aria-label="项目成熟度雷达图" role="img"></canvas>
+                        <div class="form-group">
+                            <label for="maturityLevels">自定义成熟度指标（0-5，用逗号分隔）</label>
+                            <input type="text" id="maturityLevels" value="4.5,4,3.5,4.2,3.8">
+                            <button class="btn-secondary" type="button" onclick="updateChart()">更新雷达图</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="preview-section" id="preview-section" hidden>
+            <h2 id="preview-section">提交预览</h2>
+            <div id="preview-content"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2024 高级软件工程评审委员会 · 提交前请确认所有信息准确无误，并准备好评审会议答辩资料。</p>
+    </footer>
+
+    <script>
+        const teamContainer = document.getElementById('team-members');
+        const template = teamContainer.firstElementChild.cloneNode(true);
+
+        function addTeamMember() {
+            const clone = template.cloneNode(true);
+            clone.querySelectorAll('input, textarea').forEach(input => {
+                input.value = '';
+            });
+            teamContainer.appendChild(clone);
+        }
+
+        function removeMember(button) {
+            if (teamContainer.children.length === 1) {
+                alert('至少需要保留一位核心成员。');
+                return;
+            }
+            button.parentElement.remove();
+        }
+
+        const form = document.getElementById('project-form');
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            alert('项目已提交，评审团队将在 3 个工作日内反馈结果。');
+            form.reset();
+            document.getElementById('preview-section').hidden = true;
+        });
+
+        function previewSubmission() {
+            const formData = new FormData(form);
+            const preview = document.getElementById('preview-content');
+            let html = `<div class="insight">`;
+            html += `<h3>项目概览</h3>`;
+            html += `<p><strong>项目名称：</strong>${formData.get('projectName') || '未填写'}</p>`;
+            html += `<p><strong>业务领域：</strong>${formData.get('domain') || '未填写'}</p>`;
+            html += `<p><strong>交付周期：</strong>${formData.get('timeline') || '未填写'}</p>`;
+            html += `<p><strong>预算：</strong>${formData.get('budget') ? formData.get('budget') + ' 万元' : '未填写'}</p>`;
+            html += `<p><strong>项目概述：</strong>${formData.get('summary') || '未填写'}</p>`;
+            html += `<p><strong>架构亮点：</strong>${formData.get('architecture') || '未填写'}</p>`;
+            html += `<p><strong>质量策略：</strong>${formData.get('quality') || '未填写'}</p>`;
+            html += `<p><strong>合规与安全：</strong>${formData.get('compliance') || '未填写'}</p>`;
+            html += `<p><strong>仓库链接：</strong>${formData.get('repository') || '未填写'}</p>`;
+            html += `</div>`;
+
+            html += `<div class="insight" style="margin-top:1.5rem;">`;
+            html += `<h3>团队构成</h3>`;
+            teamContainer.querySelectorAll('.team-member').forEach((member, index) => {
+                const inputs = member.querySelectorAll('input, textarea');
+                html += `<p><strong>成员 ${index + 1}</strong></p>`;
+                html += `<p>姓名：${inputs[0].value || '未填写'}；角色：${inputs[1].value || '未填写'}</p>`;
+                html += `<p>关键技能：${inputs[2].value || '未填写'}；投入比例：${inputs[3].value || '未填写'}</p>`;
+                html += `<p>职责摘要：${inputs[4].value || '未填写'}</p>`;
+            });
+            html += `</div>`;
+
+            preview.innerHTML = html;
+            document.getElementById('preview-section').hidden = false;
+            window.scrollTo({ top: document.getElementById('preview-section').offsetTop - 80, behavior: 'smooth' });
+        }
+
+        const canvas = document.getElementById('maturityChart');
+        const ctx = canvas.getContext('2d');
+
+        const chartConfig = {
+            labels: ['架构', '效率', '质量', '安全', '创新'],
+            values: [4.5, 4, 3.5, 4.2, 3.8],
+            max: 5
+        };
+
+        function drawChart() {
+            const { width, height } = canvas;
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(width, height) / 2.5;
+            const angles = chartConfig.labels.length;
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+            ctx.lineWidth = 1;
+
+            for (let level = chartConfig.max; level > 0; level--) {
+                ctx.beginPath();
+                for (let i = 0; i < angles; i++) {
+                    const angle = (Math.PI * 2 / angles) * i - Math.PI / 2;
+                    const r = radius * (level / chartConfig.max);
+                    const x = centerX + r * Math.cos(angle);
+                    const y = centerY + r * Math.sin(angle);
+                    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            ctx.beginPath();
+            for (let i = 0; i < angles; i++) {
+                const angle = (Math.PI * 2 / angles) * i - Math.PI / 2;
+                const r = radius * (chartConfig.values[i] / chartConfig.max);
+                const x = centerX + r * Math.cos(angle);
+                const y = centerY + r * Math.sin(angle);
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                ctx.fillStyle = 'rgba(79, 70, 229, 0.15)';
+                ctx.strokeStyle = 'rgba(79, 70, 229, 0.6)';
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '16px "Segoe UI"';
+            chartConfig.labels.forEach((label, i) => {
+                const angle = (Math.PI * 2 / angles) * i - Math.PI / 2;
+                const x = centerX + (radius + 24) * Math.cos(angle);
+                const y = centerY + (radius + 24) * Math.sin(angle);
+                ctx.fillText(label, x - ctx.measureText(label).width / 2, y);
+            });
+        }
+
+        function updateChart() {
+            const input = document.getElementById('maturityLevels').value;
+            const values = input.split(',').map(v => parseFloat(v.trim())).filter(v => !Number.isNaN(v));
+            if (values.length !== chartConfig.labels.length) {
+                alert(`请提供 ${chartConfig.labels.length} 个数值。`);
+                return;
+            }
+            const invalid = values.some(v => v < 0 || v > chartConfig.max);
+            if (invalid) {
+                alert(`所有分值需在 0-${chartConfig.max} 范围内。`);
+                return;
+            }
+            chartConfig.values = values;
+            drawChart();
+        }
+
+        drawChart();
+    </script>
+</body>
+</html>
